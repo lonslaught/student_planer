@@ -71,3 +71,54 @@ def filter_tasks(tasks: list[dict]) -> list[dict]:
         tasks = result
 
     return tasks
+
+
+def parse_date_or_none(date_str: str) -> str | None:
+    """
+    Проверяет строку формата YYYY-MM-DD.
+    Возвращает ту же строку (ISO), если валидна, иначе None.
+    """
+    if not date_str:
+        return None
+    try:
+        dt = datetime.strptime(date_str, "%Y-%m-%d").date()
+        return dt.isoformat()  # 'YYYY-MM-DD'
+    except ValueError:
+        print(f"Некорректная дата: {date_str}. Ожидается формат YYYY-MM-DD.")
+        return None
+
+
+def parse_priority(priority_str: str) -> int:
+    """
+    Проверяет приоритет: целое число от 1 до 4.
+    Если некорректно — возвращает 1.
+    """
+    try:
+        prio = int(priority_str)
+        if 1 <= prio <= 4:
+            return prio
+        else:
+            print("Приоритет должен быть числом от 1 до 4. Установлен 1.")
+            return 1
+    except ValueError:
+        print("Некорректный ввод приоритета. Установлен 1.")
+        return 1
+
+
+def create_new_task() -> dict:
+    due_date = parse_date_or_none(input("Введите назначенную дату завершения (YYYY-MM-DD): ").strip())
+    completed_at = parse_date_or_none(input("Введите дату выполнения задачи (YYYY-MM-DD): ").strip())
+    content = input("Введите задачу: ").strip()
+    description = input("Введите описание задачи: ").strip()
+    priority = parse_priority(input("Введите приоритет (1-4): ").strip())
+
+    new_task = {
+        "id": None,
+        "due_date": due_date,
+        "completed_at": completed_at,
+        "content": content,
+        "description": description,
+        "priority": priority,
+    }
+    return new_task
+
