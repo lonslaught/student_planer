@@ -9,7 +9,7 @@ class TaskFileOrchestrator:
         self._file_path = file_path
 
     def save_tasks_to_json(self, tasks: list[dict]):
-        with open(self._file_path, 'w', encoding="utf-8") as file:
+        with open(self._file_path, "w", encoding="utf-8") as file:
             json.dump(tasks, file, ensure_ascii=False, indent=4)
 
     def load_tasks_from_json(self) -> list[dict]:
@@ -34,6 +34,7 @@ class TaskFileOrchestrator:
           - due_date: 'YYYY-MM-DD' или ''/None
           - completed_at: ISO-строка или 'YYYY-MM-DD' (будет преобразована)
         """
+
         def to_iso_date_or_none(s):
             if not s:
                 return None
@@ -46,8 +47,12 @@ class TaskFileOrchestrator:
 
         norm = {
             "id": str(task.get("id", None)),
-            "due_date": to_iso_date_or_none(task.get("due_date")),          # 'YYYY-MM-DD' или None
-            "completed_at": to_iso_date_or_none(task.get("completed_at")),  # ISO или None
+            "due_date": to_iso_date_or_none(
+                task.get("due_date")
+            ),  # 'YYYY-MM-DD' или None
+            "completed_at": to_iso_date_or_none(
+                task.get("completed_at")
+            ),  # ISO или None
             "content": str(task.get("content", "")).strip(),
             "description": str(task.get("description", "")).strip(),
             "priority": int(task.get("priority", 1)),

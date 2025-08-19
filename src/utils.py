@@ -1,4 +1,4 @@
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 
 
 def format_date(date_str: str | None) -> str:
@@ -14,16 +14,18 @@ def format_date(date_str: str | None) -> str:
 
 def show_tasks(tasks: list[dict]) -> None:
     for task in tasks:
-        due_date = format_date(task['due_date'])
-        completed_at = format_date(task['completed_at'])
+        due_date = format_date(task["due_date"])
+        completed_at = format_date(task["completed_at"])
 
-        print(f"""
+        print(
+            f"""
         ID: {task['id']}
         Назначенная дата выполнения: {due_date}
         Дата выполнения: {completed_at}
         Задача: {task['content']}
         Описание задачи: {task['description']}
-        Приоритет: {task['priority']}""")
+        Приоритет: {task['priority']}"""
+        )
 
 
 def filter_tasks(tasks: list[dict]) -> list[dict]:
@@ -40,26 +42,36 @@ def filter_tasks(tasks: list[dict]) -> list[dict]:
     Returns:
         Отфильтрованный список задач.
     """
-    filter_priority = input(
-        'Укажите приоритет для фильтрации (1-4) (или не вводите ничего для пропуска): '
-    ).lower().strip()
+    filter_priority = (
+        input(
+            "Укажите приоритет для фильтрации (1-4) (или не вводите ничего для пропуска): "
+        )
+        .lower()
+        .strip()
+    )
     try:
         filter_priority = int(filter_priority)
         if not (1 <= filter_priority <= 4):
             raise ValueError
 
-        tasks = list(filter(lambda x: x['priority'] == filter_priority, tasks))
+        tasks = list(filter(lambda x: x["priority"] == filter_priority, tasks))
     except ValueError:
-        print('Приоритет должен быть числом от 1 до 4')
+        print("Приоритет должен быть числом от 1 до 4")
 
-    filter_keyword = input(
-        'Введите ключевое слово для фильтрации в описании задачи (или не вводите ничего для пропуска): '
-    ).lower().strip()
-    if filter_keyword != '':
-        tasks = list(filter(lambda x: filter_keyword in x['content'].lower(), tasks))
+    filter_keyword = (
+        input(
+            "Введите ключевое слово для фильтрации в описании задачи (или не вводите ничего для пропуска): "
+        )
+        .lower()
+        .strip()
+    )
+    if filter_keyword != "":
+        tasks = list(filter(lambda x: filter_keyword in x["content"].lower(), tasks))
 
-    need_filter_by_due_today = input('Оставить только задачи назначенные на сегодня? Да/Нет: ').lower().strip()
-    if need_filter_by_due_today == 'да':
+    need_filter_by_due_today = (
+        input("Оставить только задачи назначенные на сегодня? Да/Нет: ").lower().strip()
+    )
+    if need_filter_by_due_today == "да":
         today = datetime.now(UTC).date()
         result = []
         for task in tasks:
@@ -106,8 +118,12 @@ def parse_priority(priority_str: str) -> int:
 
 
 def create_new_task() -> dict:
-    due_date = parse_date_or_none(input("Введите назначенную дату завершения (YYYY-MM-DD): ").strip())
-    completed_at = parse_date_or_none(input("Введите дату выполнения задачи (YYYY-MM-DD): ").strip())
+    due_date = parse_date_or_none(
+        input("Введите назначенную дату завершения (YYYY-MM-DD): ").strip()
+    )
+    completed_at = parse_date_or_none(
+        input("Введите дату выполнения задачи (YYYY-MM-DD): ").strip()
+    )
     content = input("Введите задачу: ").strip()
     description = input("Введите описание задачи: ").strip()
     priority = parse_priority(input("Введите приоритет (1-4): ").strip())
@@ -121,4 +137,3 @@ def create_new_task() -> dict:
         "priority": priority,
     }
     return new_task
-

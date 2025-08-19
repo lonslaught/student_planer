@@ -11,6 +11,7 @@ class TodoistError(Exception):
         description (str): Краткое описание ошибки.
         body (str | None): Тело ответа или сообщение об ошибке (если доступно).
     """
+
     def __init__(self, status_code, description, body: str | None):
         self.status_code = status_code
         self.description = description
@@ -18,7 +19,9 @@ class TodoistError(Exception):
 
     def __str__(self):
         extra = f", Body: {self.body}" if self.body else ""
-        return f'Status code: {self.status_code}, Description: {self.description}{extra}'
+        return (
+            f"Status code: {self.status_code}, Description: {self.description}{extra}"
+        )
 
 
 class TodoistOrchestrator:
@@ -31,7 +34,8 @@ class TodoistOrchestrator:
         timeout (float): Таймаут запросов в секундах.
         session (requests.Session): HTTP-сессия с преднастроенными заголовками.
     """
-    BASE_URL = 'https://api.todoist.com'
+
+    BASE_URL = "https://api.todoist.com"
 
     def __init__(self, api_token: str, timeout: float = 15.0):
         """
@@ -62,14 +66,16 @@ class TodoistOrchestrator:
                 - description (str): Описание задачи.
                 - priority (int): Приоритет задачи.
         """
-        due_date = task_from_todoist['due']['date'] if task_from_todoist['due'] else None
+        due_date = (
+            task_from_todoist["due"]["date"] if task_from_todoist["due"] else None
+        )
         result = {
-            'id': task_from_todoist['id'],
-            'due_date': due_date,
-            'completed_at': task_from_todoist['completed_at'],
-            'content': task_from_todoist['content'],
-            'description': task_from_todoist['description'],
-            'priority': task_from_todoist['priority'],
+            "id": task_from_todoist["id"],
+            "due_date": due_date,
+            "completed_at": task_from_todoist["completed_at"],
+            "content": task_from_todoist["content"],
+            "description": task_from_todoist["description"],
+            "priority": task_from_todoist["priority"],
         }
         return result
 
@@ -81,11 +87,13 @@ class TodoistOrchestrator:
             requests.Session: Сессия для выполнения HTTP-запросов.
         """
         session = requests.Session()
-        session.headers.update({
-            'Authorization': f'Bearer {self.api_token}',
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        })
+        session.headers.update(
+            {
+                "Authorization": f"Bearer {self.api_token}",
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+            }
+        )
         return session
 
     def _request(self, method: str, path: str, **kwargs) -> Response:
@@ -103,19 +111,25 @@ class TodoistOrchestrator:
         Raises:
             TodoistError: Если произошла сетевая ошибка или ответ не 2xx.
         """
-        url = f'{self.BASE_URL}{path}'
+        url = f"{self.BASE_URL}{path}"
         try:
-            response = self.session.request(method=method, url=url, timeout=self.timeout, **kwargs)
+            response = self.session.request(
+                method=method, url=url, timeout=self.timeout, **kwargs
+            )
         except requests.RequestException as e:
-            raise TodoistError(-1, 'RequestError', str(e))
+            raise TodoistError(-1, "RequestError", str(e))
 
         if not (200 <= response.status_code < 300):
             try:
                 body_json = response.json()
-                body_text = body_json.get('error') or body_json.get('message') or str(body_json)
+                body_text = (
+                    body_json.get("error") or body_json.get("message") or str(body_json)
+                )
             except Exception:
                 body_text = response.text
-            raise TodoistError(response.status_code, "HTTP error from Todoist", body_text)
+            raise TodoistError(
+                response.status_code, "HTTP error from Todoist", body_text
+            )
 
         return response
 
@@ -129,7 +143,7 @@ class TodoistOrchestrator:
         Raises:
             TodoistError: Если запрос завершился ошибкой.
         """
-        response = self._request(method='GET', path='/api/v1/tasks')
-        raw_data = response.json()['results']
+        response = self._request(method="GET", path="/api/v1/tasks")
+        raw_data = response.json()["results"]
         result = [self.format_task(x) for x in raw_data]
         return result

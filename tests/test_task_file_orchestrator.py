@@ -23,8 +23,22 @@ def test_save_and_load_roundtrip(tmp_path):
     orch = TaskFileOrchestrator(str(path))
 
     sample = [
-        {"id": "1", "content": "Task A", "description": "", "priority": 2, "due_date": "2025-08-19", "completed_at": None},
-        {"id": "2", "content": "Task B", "description": "desc", "priority": 3, "due_date": None, "completed_at": None},
+        {
+            "id": "1",
+            "content": "Task A",
+            "description": "",
+            "priority": 2,
+            "due_date": "2025-08-19",
+            "completed_at": None,
+        },
+        {
+            "id": "2",
+            "content": "Task B",
+            "description": "desc",
+            "priority": 3,
+            "due_date": None,
+            "completed_at": None,
+        },
     ]
     orch.save_tasks_to_json(sample)
 
@@ -41,8 +55,8 @@ def test_normalize_task_parses_dates_and_priority():
         "content": "  Buy milk  ",
         "description": "  desc ",
         "priority": "4",
-        "due_date": "2025-08-19",                     # 'YYYY-MM-DD' -> останется 'YYYY-MM-DD'
-        "completed_at": "2025-08-19T08:00:00Z",       # ISO со знаком 'Z' -> строка сохранится
+        "due_date": "2025-08-19",  # 'YYYY-MM-DD' -> останется 'YYYY-MM-DD'
+        "completed_at": "2025-08-19T08:00:00Z",  # ISO со знаком 'Z' -> строка сохранится
     }
     norm = orch.normalize_task(raw)
 
@@ -59,12 +73,12 @@ def test_normalize_task_handles_empty_and_invalid_dates():
     orch = TaskFileOrchestrator(":memory:")
 
     raw = {
-        "id": None,                   # превратится в "None" согласно текущей реализации
+        "id": None,  # превратится в "None" согласно текущей реализации
         "content": "",
         "description": "",
         "priority": 1,
-        "due_date": "",               # -> None
-        "completed_at": "not-a-date"  # -> None
+        "due_date": "",  # -> None
+        "completed_at": "not-a-date",  # -> None
     }
     norm = orch.normalize_task(raw)
 
@@ -99,7 +113,7 @@ def test_add_task_creates_file_and_appends(tmp_path):
         "description": "",
         "priority": 2,
         "due_date": "2025-08-19",
-        "completed_at": None
+        "completed_at": None,
     }
     orch.add_task_to_file(task1)
 
@@ -111,14 +125,16 @@ def test_add_task_creates_file_and_appends(tmp_path):
     assert data[0]["priority"] == 2
 
     # добавим ещё одну
-    orch.add_task_to_file({
-        "id": "a2",
-        "content": "Second",
-        "description": "d",
-        "priority": 3,
-        "due_date": None,
-        "completed_at": None
-    })
+    orch.add_task_to_file(
+        {
+            "id": "a2",
+            "content": "Second",
+            "description": "d",
+            "priority": 3,
+            "due_date": None,
+            "completed_at": None,
+        }
+    )
 
     data = json.loads(path.read_text(encoding="utf-8"))
     assert len(data) == 2

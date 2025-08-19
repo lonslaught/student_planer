@@ -21,6 +21,7 @@ class FixedDateTime(datetime):
     Класс-замена для utils.datetime, чтобы зафиксировать "сегодня".
     Возвращает 2025-08-19 в UTC.
     """
+
     @classmethod
     def now(cls, tz=None):
         tz = tz or timezone.utc
@@ -50,6 +51,7 @@ def test_format_date_none_returns_placeholder():
 def test_format_date_invalid_raises_value_error():
     with pytest.raises(ValueError):
         utils.format_date("19-08-2025")  # неверный формат
+
 
 def test_parse_date_or_none_valid():
     assert utils.parse_date_or_none("2025-08-19") == "2025-08-19"
@@ -105,6 +107,7 @@ def test_show_tasks_prints_expected_lines(capsys):
     assert "Задача: Task A" in out
     assert "Описание задачи: Desc A" in out
     assert "Приоритет: 2" in out
+
 
 def test_filter_tasks_by_priority_keyword_and_due_today(monkeypatch):
     # Фиксируем "сегодня" = 2025-08-19 UTC
@@ -162,8 +165,22 @@ def test_filter_tasks_by_priority_keyword_and_due_today(monkeypatch):
 
 def test_filter_tasks_invalid_priority_empty_keyword_no_due_filter(monkeypatch, capsys):
     tasks = [
-        {"id": "t1", "due_date": "2025-08-19", "completed_at": None, "content": "hello", "description": "", "priority": 2},
-        {"id": "t2", "due_date": None, "completed_at": None, "content": "world", "description": "", "priority": 3},
+        {
+            "id": "t1",
+            "due_date": "2025-08-19",
+            "completed_at": None,
+            "content": "hello",
+            "description": "",
+            "priority": 2,
+        },
+        {
+            "id": "t2",
+            "due_date": None,
+            "completed_at": None,
+            "content": "world",
+            "description": "",
+            "priority": 3,
+        },
     ]
 
     iter_inputs(monkeypatch, ["abc", "", "нет"])
@@ -175,10 +192,7 @@ def test_filter_tasks_invalid_priority_empty_keyword_no_due_filter(monkeypatch, 
 
 
 def test_create_new_task(monkeypatch):
-    iter_inputs(
-        monkeypatch,
-        ["2025-08-19", "", "Task X", "Desc X", "5"]
-    )
+    iter_inputs(monkeypatch, ["2025-08-19", "", "Task X", "Desc X", "5"])
 
     new_task = utils.create_new_task()
     assert isinstance(new_task, dict)
@@ -192,10 +206,22 @@ def test_create_new_task(monkeypatch):
 
 def test_filter_tasks_priority_out_of_range(monkeypatch, capsys):
     tasks = [
-        {"id": "t1", "due_date": "2025-08-19", "completed_at": None,
-         "content": "hello", "description": "", "priority": 2},
-        {"id": "t2", "due_date": None, "completed_at": None,
-         "content": "world", "description": "", "priority": 3},
+        {
+            "id": "t1",
+            "due_date": "2025-08-19",
+            "completed_at": None,
+            "content": "hello",
+            "description": "",
+            "priority": 2,
+        },
+        {
+            "id": "t2",
+            "due_date": None,
+            "completed_at": None,
+            "content": "world",
+            "description": "",
+            "priority": 3,
+        },
     ]
 
     iter_inputs(monkeypatch, ["10", "", "нет"])

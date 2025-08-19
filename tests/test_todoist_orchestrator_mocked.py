@@ -6,12 +6,20 @@
 import pytest
 import requests
 
-from src.todoist_orchestrator import TodoistOrchestrator, TodoistError
+from src.todoist_orchestrator import TodoistError, TodoistOrchestrator
 
 
 class StubResponse:
     """Мини-замена requests.Response с предсказуемым поведением .json()."""
-    def __init__(self, status_code=200, json_data=None, text="", headers=None, url="https://api.todoist.com/api/v1/tasks"):
+
+    def __init__(
+        self,
+        status_code=200,
+        json_data=None,
+        text="",
+        headers=None,
+        url="https://api.todoist.com/api/v1/tasks",
+    ):
         self.status_code = status_code
         self._json_data = json_data
         self.text = text
@@ -31,7 +39,10 @@ class FakeSession(requests.Session):
     - возвращает заранее заданный StubResponse;
     - либо выбрасывает указанное исключение (например, RequestException).
     """
-    def __init__(self, response: StubResponse | None = None, error: Exception | None = None):
+
+    def __init__(
+        self, response: StubResponse | None = None, error: Exception | None = None
+    ):
         super().__init__()
         self._response = response
         self._error = error
@@ -44,6 +55,7 @@ class FakeSession(requests.Session):
         if self._error is not None:
             raise self._error
         return self._response or StubResponse()
+
 
 def test_session_headers_set_on_init():
     cli = TodoistOrchestrator(api_token="TEST_TOKEN")
@@ -91,7 +103,11 @@ def test_request_non_2xx_with_json_error_message():
 def test_request_non_2xx_with_text_body():
     cli = TodoistOrchestrator(api_token="X")
     # json_data=None => .json() кинет JSONDecodeError, код должен взять response.text
-    cli.session = FakeSession(response=StubResponse(status_code=500, json_data=None, text="Internal Server Error"))
+    cli.session = FakeSession(
+        response=StubResponse(
+            status_code=500, json_data=None, text="Internal Server Error"
+        )
+    )
 
     with pytest.raises(TodoistError) as ei:
         cli._request("GET", "/api/v1/tasks")
@@ -139,8 +155,22 @@ def test_format_task_without_due():
 def test_get_tasks_happy_path_maps_results():
     payload = {
         "results": [
-            {"id": "1", "due": {"date": "2025-08-19"}, "completed_at": None, "content": "A", "description": "", "priority": 2},
-            {"id": "2", "due": None, "completed_at": None, "content": "B", "description": "d", "priority": 3},
+            {
+                "id": "1",
+                "due": {"date": "2025-08-19"},
+                "completed_at": None,
+                "content": "A",
+                "description": "",
+                "priority": 2,
+            },
+            {
+                "id": "2",
+                "due": None,
+                "completed_at": None,
+                "content": "B",
+                "description": "d",
+                "priority": 3,
+            },
         ]
     }
     cli = TodoistOrchestrator(api_token="X")
@@ -157,7 +187,9 @@ def test_get_tasks_happy_path_maps_results():
 
 def test_get_tasks_propagates_http_error():
     cli = TodoistOrchestrator(api_token="X")
-    cli.session = FakeSession(response=StubResponse(status_code=403, json_data={"message": "Forbidden"}))
+    cli.session = FakeSession(
+        response=StubResponse(status_code=403, json_data={"message": "Forbidden"})
+    )
 
     with pytest.raises(TodoistError) as ei:
         cli.get_tasks()
