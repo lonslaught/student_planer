@@ -26,7 +26,7 @@ def main():
         return
     show_tasks(tasks)
 
-    task_file_orchestrator = TaskFileOrchestrator('./data/tasks.jso')
+    task_file_orchestrator = TaskFileOrchestrator('./data/tasks.json')
     task_file_orchestrator.save_tasks_to_json(tasks)
 
     need_add_new_task = input("Нужно добавить новую задачу? Да/Нет: ").lower().strip()
