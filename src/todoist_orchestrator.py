@@ -55,14 +55,17 @@ class TodoistOrchestrator:
 
         Returns:
             dict: Словарь с ключами:
-                - added_at (str | None): Дата создания.
+                - id (str): Идентификатор задачи.
+                - due_date (str | None): Назначенная дата выполнения.
                 - completed_at (str | None): Дата завершения.
                 - content (str): Текст задачи.
                 - description (str): Описание задачи.
                 - priority (int): Приоритет задачи.
         """
+        due_date = task_from_todoist['due']['date'] if task_from_todoist['due'] else None
         result = {
-            'added_at': task_from_todoist['added_at'],
+            'id': task_from_todoist['id'],
+            'due_date': due_date,
             'completed_at': task_from_todoist['completed_at'],
             'content': task_from_todoist['content'],
             'description': task_from_todoist['description'],
